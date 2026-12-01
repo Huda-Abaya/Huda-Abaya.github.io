@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
-<head>
+<head>09lknb                         vvlkjmhnk8i9u8uuuuhlo  6tg
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Abayas – Huda's Abaya</title>
@@ -402,9 +402,9 @@
       font-family: var(--typeCalligraphy) !important;
       font-size: clamp(68px, 9.5vw, 136px);
       font-weight: 700;
-      line-height: 1.12;
+      line-height: 1.18;
       color: #111111;
-      margin: 4px 0 18px;
+      margin: 26px 0 22px;
       letter-spacing: 0 !important;
       text-shadow:
         0 1px 0 #d6d0c4,
@@ -1719,7 +1719,7 @@
       .qv-grid { grid-template-columns: 1fr; }
       .collection-header.full-screen-hero { min-height: calc(100vh - 84px); padding: 18px 16px 22px !important; }
       .hero-stage-container { grid-template-columns: 1fr; gap: 14px; }
-      .hero-salam-calligraphy { font-size: 56px; margin: 2px 0 12px; }
+      .hero-salam-calligraphy { font-size: 56px; margin: 20px 0 16px; }
       .hero-3d-model-img { min-height: 250px; max-height: 340px; }
       .hero-3d-floating-badge { left: 8px; bottom: 12px; padding: 7px 12px; }
       .offers-bottom-toast { max-width: calc(100% - 140px); left: 12px; bottom: 12px; padding: 10px 12px; }
@@ -2115,12 +2115,6 @@
       </div>
     </div>
 
-    <!-- Bottom Slider Dots matching screenshot -->
-    <div class="hero-bottom-dots" id="heroSliderDots">
-      <span class="active" onclick="cycleHero3DProduct(0)"></span>
-      <span onclick="cycleHero3DProduct(1)"></span>
-      <span onclick="cycleHero3DProduct(2)"></span>
-    </div>
   </section>
 
   <!-- Filter & Sort Bar -->
@@ -2438,7 +2432,7 @@
       brandName: "Huda's Abaya",
       greetingText: "السَّلامُ عَلَيْكُمْ",
       featuredProductId: "",
-      heroTitle: "Abayas",
+      heroTitle: "HA",
       heroSubtitle: "Signature Collection — Cash on Delivery",
       heroImage: "assets/LOGO.jpg",
       marqueeMessages: [
@@ -2685,30 +2679,33 @@
     function renderWelcomeFeaturedProduct() {
       const modelImg = document.getElementById('heroModelImg');
       if (!modelImg) return;
+      const cfg = normalizeSiteSettings(siteSettings);
       const list = getHeroShowcaseProducts();
       if (list.length === 0) return;
 
       const safeIdx = ((heroFeaturedIndex % list.length) + list.length) % list.length;
       heroFeaturedIndex = safeIdx;
       const featured = list[safeIdx];
-      const chosenImg = (Array.isArray(featured.images) && featured.images[0]) ? featured.images[0] : 'assets/RED.jpg';
+
+      const hasCustomHeroImg = cfg.heroImage && cfg.heroImage !== defaultSiteSettings.heroImage && safeIdx === 0;
+      const chosenImg = hasCustomHeroImg
+        ? cfg.heroImage
+        : ((Array.isArray(featured.images) && featured.images[0]) ? featured.images[0] : 'assets/RED.jpg');
 
       modelImg.src = chosenImg;
       modelImg.alt = featured.title;
-      modelImg.dataset.productId = String(featured.id);
+      modelImg.dataset.productId = hasCustomHeroImg ? '' : String(featured.id);
 
       const nameEl = document.getElementById('hero3DProdName');
       const priceEl = document.getElementById('hero3DProdPrice');
       if (nameEl) nameEl.textContent = featured.title;
       if (priceEl) priceEl.textContent = `LE ${featured.price.toLocaleString()}.00`;
 
-      const dots = document.querySelectorAll('#heroSliderDots span');
-      dots.forEach((dot, idx) => dot.classList.toggle('active', idx === safeIdx));
+
     }
 
     function cycleHero3DProduct(idx) {
       heroFeaturedIndex = idx;
-      heroFeaturedIndex = 0;
       renderWelcomeFeaturedProduct();
     }
 
@@ -2785,9 +2782,7 @@
 
       const welcomeTitle = document.getElementById('welcomeGreetingTitle');
       if (welcomeTitle) {
-        welcomeTitle.textContent = (cfg.greetingText && cfg.greetingText !== defaultSiteSettings.greetingText)
-          ? cfg.greetingText
-          : (cfg.greetingText || t.welcomeTitle);
+        welcomeTitle.textContent = cfg.greetingText || t.welcomeTitle;
       }
 
       const welcomeShopBtn = document.getElementById('welcomeShopNowBtn');
@@ -2810,16 +2805,14 @@
 
       const heroTitleEl = document.getElementById('collectionTitleText');
       if (heroTitleEl) {
-        heroTitleEl.textContent = (safeLang === 'ar' && cfg.heroTitle === defaultSiteSettings.heroTitle)
-          ? t.heroTitle
-          : cfg.heroTitle;
+        heroTitleEl.textContent = cfg.heroTitle || "HA";
       }
 
       const heroSubEl = document.getElementById('collectionSubtitleText');
       if (heroSubEl) {
         heroSubEl.textContent = (safeLang === 'ar' && cfg.heroSubtitle === defaultSiteSettings.heroSubtitle)
           ? t.heroSubtitle
-          : cfg.heroSubtitle;
+          : (cfg.heroSubtitle || t.heroSubtitle);
       }
 
       const bottomTitle = document.getElementById('bottomSizeTitleText');
@@ -3040,13 +3033,18 @@
       localStorage.setItem('hudas_site_settings', JSON.stringify(normalized));
       applySiteSettingsToDOM();
       try {
-        await fetch(FIREBASE_SETTINGS_ENDPOINT, {
+        const res = await fetch(FIREBASE_SETTINGS_ENDPOINT, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(normalized)
         });
+        if (!res.ok) {
+          return { ok: false, status: res.status };
+        }
+        return { ok: true };
       } catch (err) {
         console.warn("تعذر حفظ إعدادات الموقع في Firebase، تم الحفظ محلياً:", err);
+        return { ok: false, error: err };
       }
     }
 
@@ -3883,7 +3881,7 @@
       renderAccountUI();
     }
 
-    function saveSiteSettingsFromAdmin() {
+    async function saveSiteSettingsFromAdmin() {
       const cfg = normalizeSiteSettings({
         brandName: document.getElementById('cfgBrandName')?.value,
         greetingText: document.getElementById('cfgGreetingText')?.value,
@@ -3927,16 +3925,20 @@
         footerCopy: document.getElementById('cfgFooterCopy')?.value
       });
 
-      pushSiteSettingsToFirebase(cfg);
+      const syncResult = await pushSiteSettingsToFirebase(cfg);
       renderAccountUI();
-      alert("تم حفظ إعدادات الموقع بالكامل وتحديثها للجميع!");
+      if (syncResult && syncResult.ok) {
+        alert("✅ تم حفظ إعدادات الموقع وتطبيقها على الواجهة وقاعدة البيانات بنجاح!");
+      } else {
+        alert("⚠️ تم تطبيق التعديلات على الواجهة محلياً، لكن تعذر الحفظ في Firebase (تأكد من صلاحيات Rules لمسار siteSettings).");
+      }
     }
 
-    function resetSiteSettingsToDefault() {
+    async function resetSiteSettingsToDefault() {
       if (confirm("هل أنتِ متأكدة من إرجاع إعدادات الموقع والبانر وجدول المقاسات للافتراضي؟")) {
         localStorage.removeItem('hudas_site_settings');
         const def = normalizeSiteSettings(defaultSiteSettings);
-        pushSiteSettingsToFirebase(def);
+        await pushSiteSettingsToFirebase(def);
         renderAccountUI();
         alert("تمت استعادة إعدادات الموقع الافتراضية.");
       }
@@ -3975,13 +3977,13 @@
             }).join('')}
           </select>
 
-          <label style="font-size:11px; display:block;">عنوان القسم الرئيسي:</label>
+          <label style="font-size:11px; display:block;">رمز / عنوان البانر العلوي (مثل HA):</label>
           <input type="text" id="cfgHeroTitle" class="cod-input" value="${cfg.heroTitle}">
 
-          <label style="font-size:11px; display:block;">الوصف الفرعي تحت العنوان:</label>
+          <label style="font-size:11px; display:block;">الوصف الفرعي تحت عبارة الترحيب:</label>
           <input type="text" id="cfgHeroSubtitle" class="cod-input" value="${cfg.heroSubtitle}">
 
-          <label style="font-size:11px; display:block;">صورة خلفية البانر الرئيسي:</label>
+          <label style="font-size:11px; display:block;">صورة مخصصة للبانر الرئيسي (اتركها assets/LOGO.jpg لعرض صورة المنتج المختار):</label>
           <input type="text" id="cfgHeroImage" class="cod-input" value="${cfg.heroImage}" style="margin-bottom:0;">
         </div>
 
